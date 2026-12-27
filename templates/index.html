@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Пианино</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Веб-Пианино</h1>
+        <div class="status">{{ message }}</div>
+
+        <form method="POST" id="piano-form">
+            <input type="hidden" name="action" value="click">
+            <input type="hidden" name="note" id="selected-note">
+
+            <div class="piano">
+                {% for key in keys %}
+                    {% if key.type == 'white' %}
+                        <button type="button"
+                                class="key white"
+                                data-note="{{ key.note }}"
+                                aria-label="{{ key.note }}">
+                            {{ key.note.replace('2', '') }}
+                        </button>
+                    {% endif %}
+                {% endfor %}
+
+                <div class="blacks-container">
+                {% for key in keys %}
+                    {% if key.type == 'black' %}
+                        <button type="button"
+                                class="key black"
+                                style="left: calc({{ key.index }} * 64px + 10px + 42px);"
+                                data-note="{{ key.note }}"
+                                aria-label="{{ key.note }}">
+                        </button>
+                    {% endif %}
+                {% endfor %}
+                </div>
+            </div>
+        </form>
+
+        <br><br>
+        <form method="POST">
+            <input type="hidden" name="action" value="reset">
+            <button type="submit" class="reset-btn">Сбросить сообщение</button>
+        </form>
+    </div>
+
+    <script>
+        // Создаём AudioContext лениво, при первом клике
+        let audioCtx = null;
+
+        const freqs = {
+            "C": 261.63, "Cs": 277.18, "D": 293.66, "Ds": 311.13,
+            "E": 329.63, "F": 349.23, "Fs": 369.99, "G": 392.00,
+            "Gs": 415.30, "A": 440.00, "As": 466.16, "B": 493.88,
+            "C2": 523.25
+        };
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            return audioCtx;
+        }
+
+        async function playSound(note) {
+            const freq = freqs[note];
+            if (!freq) return;
+
+            const ctx = getAudioCtx();
+            if (ctx.state === 'suspended') {
+                await ctx.resume();
+            }
+
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+
+            // Треугольная волна + лёгкая вторая гармоника для «фортепианности»
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            // Огибающая: быстрая атака, плавное затухание
+            gainNode.gain.setValueAtTime(0.0001, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.6, now + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+            osc.connect(gainNode);
+            gainNode.connect(ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + 1.25);
+        }
+
+        // Подсветка активной клавиши
+        function flashKey(btn) {
+            btn.classList.add('active');
+            setTimeout(() => btn.classList.remove('active'), 150);
+        }
+
+        // Один обработчик на все клавиши
+        document.querySelectorAll('.key').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const note = btn.dataset.note;
+
+                // 1. Звук — запускаем сразу, не ждём форму
+                playSound(note);
+                flashKey(btn);
+
+                // 2. Отправляем форму (для обновления сообщения)
+                document.getElementById('selected-note').value = note;
+                document.getElementById('piano-form').requestSubmit();
+            });
+        });
+
+        // Опционально: игра с клавиатуры
+        const keyMap = {
+            'a': 'C', 'w': 'Cs', 's': 'D', 'e': 'Ds', 'd': 'E',
+            'f': 'F', 't': 'Fs', 'g': 'G', 'y': 'Gs', 'h': 'A',
+            'u': 'As', 'j': 'B', 'k': 'C2'
+        };
+        document.addEventListener('keydown', (e) => {
+            const note = keyMap[e.key.toLowerCase()];
+            if (!note) return;
+            const btn = document.querySelector(`.key[data-note="${note}"]`);
+            if (btn) {
+                playSound(note);
+                flashKey(btn);
+            }
+        });
+    </script>
+</body>
+</html>

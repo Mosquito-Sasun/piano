@@ -1,0 +1,102 @@
+body {
+    background-color: #2c3e50;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    color: white;
+}
+
+.container {
+    text-align: center;
+    background: #34495e;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+h1 {
+    margin-bottom: 10px;
+    font-weight: 300;
+}
+
+.status {
+    margin-bottom: 30px;
+    font-size: 1.2em;
+    color: #ecf0f1;
+    min-height: 1.5em;
+}
+
+.piano {
+    position: relative;
+    display: inline-block;
+    background: #222;
+    padding: 10px 10px 0 10px;
+    border-radius: 5px;
+    user-select: none;
+}
+
+/* Белые клавиши */
+.key.white {
+    width: 60px;
+    height: 200px;
+    background: linear-gradient(to bottom, #fff 0%, #eee 100%);
+    border: 1px solid #ccc;
+    border-radius: 0 0 5px 5px;
+    margin: 0 2px;
+    display: inline-block;
+    vertical-align: top;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    color: #333;
+    font-size: 12px;
+    padding-top: 160px; /* Текст внизу */
+    transition: background 0.1s, transform 0.05s;
+}
+
+.key.white:active, .key.white.active {
+    background: #ddd;
+    transform: translateY(2px);
+    box-shadow: inset 0 5px 10px rgba(0,0,0,0.2);
+}
+
+/* Контейнер для черных клавиш */
+.blacks-container {
+    position: absolute;
+    top: 10px; /* Отступ сверху корпуса */
+    left: 10px; /* Отступ слева корпуса */
+    width: 100%;
+    height: 0;
+    pointer-events: none; /* Чтобы клики проходили сквозь контейнер */
+}
+
+/* Черные клавиши */
+.key.black {
+    width: 40px;
+    height: 120px;
+    background: linear-gradient(to bottom, #333 0%, #000 100%);
+    border-radius: 0 0 3px 3px;
+    position: absolute;
+    z-index: 2;
+    cursor: pointer;
+    pointer-events: auto; /* Включаем клики для самих кнопок */
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+    transition: background 0.1s, transform 0.05s;
+}
+
+.key.black:active, .key.black.active {
+    background: #222;
+    transform: translateY(2px);
+    box-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+}
+
+/* Убираем стандартные стили кнопок */
+button {
+    border: none;
+    outline: none;
+    padding: 0;
+    font-family: inherit;
+}
